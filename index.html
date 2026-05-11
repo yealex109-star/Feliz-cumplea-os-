@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>爱心动画</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+/* 中间文字 */
+.text {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-size: clamp(24px, 5vw, 48px);
+  font-weight: bold;
+  text-shadow:
+    0 0 10px #ff69b4,
+    0 0 20px #ff1493,
+    0 0 40px #ff1493;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- 中间显示的文字，可自行修改 -->
+<div class="text">❤️AMOR❤️,🎉FELIZ CUMPLEAÑOS 🎉 </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let width, height, cx, cy;
+let basePoints = [];
+let scale = 1;
+let direction = 1;
+
+/* 初始化尺寸 */
+function resize() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+
+  cx = width / 2;
+  cy = height / 2;
+
+  // 根据屏幕大小自动调整爱心大小
+  const heartScale = Math.min(width, height) / 45;
+
+  basePoints = [];
+
+  for (let i = 0; i < 360; i++) {
+    const t = i * Math.PI / 180;
+
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y =
+      13 * Math.cos(t) -
+      5 * Math.cos(2 * t) -
+      2 * Math.cos(3 * t) -
+      Math.cos(4 * t);
+
+    basePoints.push({
+      x: x * heartScale,
+      y: -y * heartScale
+    });
+  }
+}
+
+/* 背景拖尾 */
+function drawBackground() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+  ctx.fillRect(0, 0, width, height);
+}
+
+/* 绘制爱心 */
+function drawHeart() {
+  // 跳动效果
+  if (scale >= 1.08) direction = -1;
+  if (scale <= 0.92) direction = 1;
+  scale += direction * 0.004;
+
+  for (const p of basePoints) {
+    const x = cx + p.x * scale;
+    const y = cy + p.y * scale;
+
+    // 随机闪烁大小
+    const size = Math.random() < 0.2 ? 4 : 2;
+
+    ctx.beginPath();
+    ctx.fillStyle = '#ff69b4';
+    ctx.shadowColor = '#ff1493';
+    ctx.shadowBlur = 12;
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 重置阴影
+  ctx.shadowBlur = 0;
+}
+
+/* 动画循环 */
+function animate() {
+  drawBackground();
+  drawHeart();
+  requestAnimationFrame(animate);
+}
+
+/* 窗口大小变化时重新计算 */
+window.addEventListener('resize', resize);
+
+/* 初始化 */
+resize();
+ctx.fillStyle = '#000';
+ctx.fillRect(0, 0, width, height);
+
+/* 启动动画 */
+animate();
+</script>
+</body>
+</html>
